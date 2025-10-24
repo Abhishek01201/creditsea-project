@@ -6,6 +6,14 @@ import React, { useState } from 'react';
 import axios from 'axios';
 import './App.css'; 
 
+/*
+ * --- DEPLOYMENT CHANGE (STEP 3.2) ---
+ * We define the API_BASE_URL.
+ * It will try to get the URL from Vercel's environment variables (VITE_API_URL).
+ * If it can't find it, it will use 'http://localhost:5000' as a backup for local testing.
+ */
+const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
+
 function App() {
   /*
    * Define component state variables for managing the selected file,
@@ -33,7 +41,12 @@ function App() {
   const fetchReport = async (reportId) => {
     try {
       setMessage('Processing... Fetching full report...');
-      const response = await axios.get(`http://localhost:5000/api/reports/${reportId}`);
+      
+      /* --- DEPLOYMENT CHANGE (STEP 3.4) ---
+       * Using API_BASE_URL instead of 'http://localhost:5000'
+       */
+      const response = await axios.get(`${API_BASE_URL}/api/reports/${reportId}`);
+      
       setReportData(response.data);
       setMessage('Report generated successfully!');
     } catch (error) {
@@ -59,10 +72,10 @@ function App() {
       setIsLoading(true);
       setMessage('Uploading file...');
       
-      /*
-       * Step 1: Upload the file to the /api/upload endpoint.
+      /* --- DEPLOYMENT CHANGE (STEP 3.3) ---
+       * Using API_BASE_URL instead of 'http://localhost:5000'
        */
-      const uploadResponse = await axios.post('http://localhost:5000/api/upload', formData, {
+      const uploadResponse = await axios.post(`${API_BASE_URL}/api/upload`, formData, {
         headers: {
           'Content-Type': 'multipart/form-data'
         }
@@ -109,7 +122,7 @@ function App() {
       
       {/* * This message appears between the upload card
        * and the report cards.
-       */}
+       */ }
       {message && <p className="message">{message}</p>}
 
       {/* * SECTION 2: REPORT CARDS
@@ -168,3 +181,4 @@ function App() {
 }
 
 export default App;
+
